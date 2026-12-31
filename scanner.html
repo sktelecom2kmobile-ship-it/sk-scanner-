@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IMEI স্ক্যানার</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<style>body{font-family:sans-serif;margin:0 auto;max-width:480px;padding:12px}#msg{font-size:18px;font-weight:bold;margin:10px 0}button{width:100%;padding:14px;font-size:16px}</style>
+</head>
+<body>
+<div id="rd"></div>
+<div id="msg">IMEI বারকোড ক্যামেরার সামনে ধরুন</div>
+<ol id="log"></ol>
+<button onclick="window.close()">বন্ধ করে অ্যাপে ফিরুন</button>
+<script>
+const msg=document.getElementById('msg');let last='',at=0;
+window.addEventListener('message',e=>{if(e.source!==window.opener||!e.data||!e.data.skReply)return;
+  msg.textContent=e.data.skReply;const li=document.createElement('li');li.textContent=e.data.imei+' : '+e.data.skReply;document.getElementById('log').prepend(li)});
+function got(x){const d=String(x).replace(/\D/g,''),now=Date.now();
+  if(d.length<14||d.length>16||(d===last&&now-at<3000))return;last=d;at=now;
+  if(!window.opener){msg.textContent='অ্যাপের Sale Entry থেকে এই পেজটি খুলুন';return}
+  msg.textContent=d+' পাঠানো হচ্ছে...';window.opener.postMessage({skImei:d},'*');if(navigator.vibrate)navigator.vibrate(100)}
+new Html5Qrcode('rd').start({facingMode:'environment'},{fps:10,qrbox:{width:280,height:120}},got)
+  .catch(()=>{msg.textContent='ক্যামেরার অনুমতি দিন, তারপর পেজটি রিলোড করুন'});
+</script>
+</body>
+</html>
